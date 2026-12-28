@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AleievPlay — стрим и чат</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:#14161A; color:#F2E8D5; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display:flex; justify-content:space-between; align-items:baseline; padding:14px 20px 6px; }
+  h1 { font-size:20px; margin:0; letter-spacing:.04em; }
+  .sched { color:#D98E4A; font-size:13px; }
+  main { display:grid; grid-template-columns: 1fr 360px; gap:14px; padding:10px 20px 20px; }
+  .video iframe { width:100%; aspect-ratio:16/9; border:0; border-radius:12px; background:#000; }
+  .chat { display:flex; flex-direction:column; }
+  .chat h2 { font-size:13px; margin:0 0 8px; color:#7FB69E; letter-spacing:.12em; }
+  .chat iframe { flex:1; width:100%; min-height:520px; border:0; border-radius:12px; background:#1B1E24; }
+  .note { color:#B9AE97; font-size:13px; margin:10px 0; }
+  .links { display:inline-block; background:#2F5D50; color:#F2E8D5; text-decoration:none; padding:10px 18px; border-radius:999px; font-weight:600; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .chat iframe { min-height:440px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Стрим AleievPlay</h1>
+  <div class="sched">ср 19:30 · вс 15:00 по Таллину</div>
+</header>
+<main>
+  <section class="video">
+    <iframe id="twitch" allowfullscreen title="Стрим AleievPlay на Twitch"></iframe>
+    <p class="note">Если стрим ещё не начался, плеер покажет, что канал офлайн.</p>
+    <a class="links" href="https://aleievplay.carrd.co/" target="_blank" rel="noopener">Все мои ссылки ↗</a>
+  </section>
+  <section class="chat">
+    <h2>ЧАТ</h2>
+    <iframe src="https://ninjachatter.com/index.html?room=32d84e56-b467-4d72-a308-a7a49acab3d3" title="Чат AleievPlay"></iframe>
+  </section>
+</main>
+<script>
+  document.getElementById('twitch').src =
+    'https://player.twitch.tv/?channel=aleievplay&parent=' + location.hostname + '&muted=false';
+</script>
+</body>
+</html>
