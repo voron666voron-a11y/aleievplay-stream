@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AleievPlay — поймай энергос-монстра</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:#14161A; --cream:#F2E8D5; --amber:#D98E4A; --green:#2F5D50;
+    --card:#1D2026; --card2:#23262E; --muted:#B8AD98; --line:#33363F;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--cream);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  body{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+  h1{font-size:28px;line-height:1.15;margin:4px 0 6px}
+  h2{font-size:21px;margin:0 0 12px}
+  .sub{color:var(--muted);font-size:16px;line-height:1.45;margin:0 0 18px}
+  .hello{color:var(--amber);font-weight:700}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;
+    padding:18px;margin:0 0 16px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+  .stats{display:flex;gap:10px;margin:0 0 12px}
+  .stat{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:14px;
+    padding:10px 6px;text-align:center}
+  .stat .num{font-size:26px;font-weight:800;line-height:1.1}
+  .stat .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .stat.amber .num{color:var(--amber)}
+  #field{position:relative;height:320px;border-radius:16px;overflow:hidden;
+    background:radial-gradient(120% 120% at 50% 0%,#27453C 0%,#1A2E28 55%,#14161A 100%);
+    border:1px solid var(--line);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  #monster{position:absolute;width:72px;height:72px;border-radius:50%;border:3px solid var(--amber);
+    background:radial-gradient(circle at 35% 30%,#3E7A67,var(--green) 70%);
+    display:flex;align-items:center;justify-content:center;font-size:40px;cursor:pointer;
+    box-shadow:0 8px 22px rgba(0,0,0,.5);transition:transform .08s ease;will-change:left,top}
+  #monster:active{transform:scale(.9)}
+  #monster.hidden{display:none}
+  .pop{position:absolute;font-weight:800;color:var(--amber);font-size:22px;pointer-events:none;
+    animation:rise .7s ease-out forwards;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+  @keyframes rise{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-46px)}}
+  #overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:12px;text-align:center;padding:20px;background:rgba(20,22,26,.72)}
+  #overlay.hidden{display:none}
+  #overlay .big{font-size:26px;font-weight:800;line-height:1.25}
+  #overlay .rank{font-size:20px;color:var(--amber);font-weight:700}
+  #overlay .hint{color:var(--muted);font-size:15px;line-height:1.45;max-width:300px}
+  .btn{display:block;width:100%;padding:16px;border:none;border-radius:14px;cursor:pointer;
+    background:var(--amber);color:#14161A;font-size:18px;font-weight:800;font-family:inherit}
+  .btn:active{transform:scale(.985)}
+  .btn.green{background:var(--green);color:var(--cream)}
+  .btn.ghost{background:var(--card2);color:var(--cream);border:1px solid var(--line)}
+  .vote-opt{position:relative;width:100%;text-align:left;margin:0 0 10px;padding:15px 16px;
+    border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--cream);
+    font-size:17px;font-weight:700;font-family:inherit;cursor:pointer;overflow:hidden}
+  .vote-opt .fill{position:absolute;left:0;top:0;bottom:0;background:rgba(47,93,80,.85);width:0;
+    transition:width .6s ease}
+  .vote-opt .row{position:relative;display:flex;justify-content:space-between;gap:10px}
+  .vote-opt .pct{color:var(--amber);font-weight:800;min-width:52px;text-align:right}
+  .vote-opt.mine{border-color:var(--amber)}
+  .vote-note{color:var(--muted);font-size:14px;margin:2px 0 0}
+  #clipBox{min-height:96px;display:flex;align-items:center;justify-content:center;text-align:center;
+    background:var(--card2);border:1px dashed var(--line);border-radius:14px;padding:16px;
+    font-size:19px;font-weight:700;line-height:1.4;margin:0 0 12px}
+  #clipBox.spin{color:var(--muted)}
+  .links{display:flex;flex-direction:column;gap:10px}
+  .links a{display:block;text-align:center;text-decoration:none;padding:16px;border-radius:14px;
+    font-size:18px;font-weight:800}
+  .links a.twitch{background:#6441A5;color:#fff}
+  .links a.tiktok{background:var(--card2);color:var(--cream);border:1px solid var(--line)}
+  .links a.chat{background:var(--green);color:var(--cream)}
+  .foot{color:var(--muted);font-size:13px;text-align:center;margin:20px 0 0;line-height:1.5}
+</style>
+</head>
+<body>
+
+<h1>🎮 AleievPlay</h1>
+<p class="sub"><span class="hello" id="hello">Привет!</span> Это демо мини-приложения: игра, голосование и рулетка клипов. Всё прямо внутри Telegram.</p>
+
+<section class="card">
+  <h2>👾 Поймай энергос-монстра</h2>
+  <div class="stats">
+    <div class="stat amber"><div class="num" id="score">0</div><div class="lbl">Очки</div></div>
+    <div class="stat"><div class="num" id="time">30</div><div class="lbl">Секунд</div></div>
+    <div class="stat"><div class="num" id="combo">×1</div><div class="lbl">Комбо</div></div>
+  </div>
+  <div id="field">
+    <div id="monster" class="hidden">👾</div>
+    <div id="overlay">
+      <div class="big" id="overlayTitle">30 секунд.<br>Монстр прыгает — ты тапаешь.</div>
+      <div class="rank" id="overlayRank"></div>
+      <div class="hint" id="overlayHint">Каждый тап +1 очко. Тапай быстро подряд, чтобы росло комбо.</div>
+      <button class="btn" id="startBtn" style="width:auto;padding:16px 34px">▶️ Играть</button>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>🗳 Что стримим следующим?</h2>
+  <div id="voteList"></div>
+  <p class="vote-note" id="voteNote">Тапни вариант — покажу, как голосуют свои.</p>
+</section>
+
+<section class="card">
+  <h2>🎬 Рулетка клипа</h2>
+  <div id="clipBox">Нажми кнопку — рулетка выберет идею клипа на сегодня</div>
+  <button class="btn green" id="spinBtn">🎲 Крутить рулетку</button>
+</section>
+
+<section class="card">
+  <h2>🔴 Стримы AleievPlay</h2>
+  <div class="links">
+    <a class="twitch" href="https://www.twitch.tv/aleievplay" target="_blank" rel="noopener">▶️ Twitch</a>
+    <a class="tiktok" href="https://www.tiktok.com/@aleievplay/live" target="_blank" rel="noopener">🎵 TikTok LIVE</a>
+    <a class="chat" href="https://voron666voron-a11y.github.io/aleievplay-stream/" target="_blank" rel="noopener">💬 Чат для своих</a>
+  </div>
+  <p class="vote-note" style="margin-top:12px">Стримы: ср и пт в 19:30, вс в 15:00 по Таллину.</p>
+</section>
+
+<p class="foot">Демо мини-приложения AleievPlay.<br>Работает и в Telegram, и в обычном браузере.</p>
+
+<script>
+(function(){
+  "use strict";
+  var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+  if (tg) {
+    try { tg.ready(); tg.expand(); } catch(e){}
+    try {
+      var u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (u && (u.first_name || u.username)) {
+        document.getElementById("hello").textContent =
+          "Привет, " + (u.first_name || u.username) + "!";
+      }
+    } catch(e){}
+  }
+  function haptic(kind){
+    if (tg && tg.HapticFeedback) {
+      try {
+        if (kind === "success") tg.HapticFeedback.notificationOccurred("success");
+        else tg.HapticFeedback.impactOccurred(kind || "light");
+      } catch(e){}
+    }
+  }
+
+  /* ---------- Игра ---------- */
+  var field = document.getElementById("field");
+  var monster = document.getElementById("monster");
+  var overlay = document.getElementById("overlay");
+  var overlayTitle = document.getElementById("overlayTitle");
+  var overlayRank = document.getElementById("overlayRank");
+  var overlayHint = document.getElementById("overlayHint");
+  var startBtn = document.getElementById("startBtn");
+  var scoreEl = document.getElementById("score");
+  var timeEl = document.getElementById("time");
+  var comboEl = document.getElementById("combo");
+
+  var FACES = ["👾","👹","👺","🤖","👽","🎃","🦖","🐙"];
+  var playing = false, score = 0, combo = 1, bestCombo = 1, timeLeft = 30;
+  var timer = null, jumpTimer = null, lastTap = 0;
+
+  function rankFor(s){
+    if (s >= 60) return "🏆 Энергос-монстр лично";
+    if (s >= 45) return "🔥 Легенда чата";
+    if (s >= 32) return "⚡ Быстрые пальцы";
+    if (s >= 20) return "💪 Свой человек";
+    if (s >= 10) return "🌱 Начинающий охотник";
+    return "🐌 Монстр быстрее";
+  }
+  function jump(){
+    var fw = field.clientWidth, fh = field.clientHeight, size = 72;
+    var x = Math.random() * Math.max(0, fw - size);
+    var y = Math.random() * Math.max(0, fh - size);
+    monster.style.left = x + "px";
+    monster.style.top = y + "px";
+    monster.textContent = FACES[Math.floor(Math.random() * FACES.length)];
+  }
+  function scheduleJump(){
+    clearTimeout(jumpTimer);
+    var delay = Math.max(420, 950 - score * 9);
+    jumpTimer = setTimeout(function(){ if (playing) { jump(); scheduleJump(); } }, delay);
+  }
+  function pop(x, y, text){
+    var el = document.createElement("div");
+    el.className = "pop"; el.textContent = text;
+    el.style.left = x + "px"; el.style.top = y + "px";
+    field.appendChild(el);
+    setTimeout(function(){ el.remove(); }, 720);
+  }
+  function render(){
+    scoreEl.textContent = score;
+    timeEl.textContent = timeLeft;
+    comboEl.textContent = "×" + combo;
+  }
+  function startGame(){
+    playing = true; score = 0; combo = 1; bestCombo = 1; timeLeft = 30; lastTap = 0;
+    overlay.classList.add("hidden");
+    monster.classList.remove("hidden");
+    render(); jump(); scheduleJump();
+    haptic("medium");
+    clearInterval(timer);
+    timer = setInterval(function(){
+      timeLeft--;
+      if (timeLeft <= 0) { timeLeft = 0; render(); endGame(); return; }
+      render();
+    }, 1000);
+  }
+  function endGame(){
+    playing = false;
+    clearInterval(timer); clearTimeout(jumpTimer);
+    monster.classList.add("hidden");
+    overlayTitle.innerHTML = "Время вышло!<br>Очков: " + score;
+    overlayRank.textContent = rankFor(score);
+    overlayHint.textContent = "Лучшее комбо: ×" + bestCombo + ". Ещё разок?";
+    startBtn.textContent = "🔁 Ещё раз";
+    overlay.classList.remove("hidden");
+    haptic("success");
+  }
+  monster.addEventListener("pointerdown", function(ev){
+    if (!playing) return;
+    ev.preventDefault();
+    var now = Date.now();
+    combo = (now - lastTap < 900) ? Math.min(combo + 1, 9) : 1;
+    lastTap = now;
+    if (combo > bestCombo) bestCombo = combo;
+    var gain = combo >= 5 ? 2 : 1;
+    score += gain;
+    render();
+    var r = field.getBoundingClientRect();
+    pop(ev.clientX - r.left - 10, ev.clientY - r.top - 34,
+        "+" + gain + (combo >= 3 ? " ×" + combo : ""));
+    haptic(combo >= 5 ? "medium" : "light");
+    jump(); scheduleJump();
+  });
+  field.addEventListener("pointerdown", function(ev){
+    if (!playing || ev.target === monster) return;
+    combo = 1; render();
+  });
+  startBtn.addEventListener("click", startGame);
+  render();
+
+  /* ---------- Голосование ---------- */
+  var options = [
+    { text: "👻 Хоррор-демки", votes: 14 },
+    { text: "⚔️ Path of Exile 2", votes: 9 },
+    { text: "🤣 Кооп с чатом", votes: 11 }
+  ];
+  var voted = -1;
+  var voteList = document.getElementById("voteList");
+  var voteNote = document.getElementById("voteNote");
+  function renderVotes(){
+    var total = options.reduce(function(a,o){ return a + o.votes; }, 0);
+    voteList.innerHTML = "";
+    options.forEach(function(o, i){
+      var pct = voted >= 0 ? Math.round(o.votes / total * 100) : 0;
+      var b = document.createElement("button");
+      b.className = "vote-opt" + (voted === i ? " mine" : "");
+      b.innerHTML = '<span class="fill" style="width:' + pct + '%"></span>' +
+        '<span class="row"><span>' + o.text + (voted === i ? " ✓" : "") + '</span>' +
+        '<span class="pct">' + (voted >= 0 ? pct + "%" : "") + '</span></span>';
+      b.addEventListener("click", function(){
+        if (voted === i) return;
+        if (voted >= 0) options[voted].votes--;
+        voted = i; options[i].votes++;
+        renderVotes(); haptic("light");
+        voteNote.textContent = "Голос учтён. Всего голосов: " +
+          options.reduce(function(a,x){ return a + x.votes; }, 0) +
+          ". Можно передумать — тапни другой вариант.";
+      });
+      voteList.appendChild(b);
+    });
+  }
+  renderVotes();
+
+  /* ---------- Рулетка клипа ---------- */
+  var ideas = [
+    "😱 Самый громкий скример недели — крупным планом",
+    "🤣 Момент, где чат смеялся громче стримера",
+    "💀 Смерть в шаге от победы",
+    "🎸 Гитарная пауза между играми",
+    "👾 Монстр, которого никто не ждал",
+    "🏆 Победа, в которую не верил даже чат",
+    "🗣 Фраза стрима — нарезка одной реплики",
+    "🐈 Мотя в кадре = автоматический хит",
+    "⚡ Спидран одной демки за 60 секунд",
+    "🎲 Случайная игра из библиотеки вслепую"
+  ];
+  var clipBox = document.getElementById("clipBox");
+  var spinBtn = document.getElementById("spinBtn");
+  var spinning = false;
+  spinBtn.addEventListener("click", function(){
+    if (spinning) return;
+    spinning = true;
+    spinBtn.textContent = "🎲 Крутится…";
+    clipBox.classList.add("spin");
+    haptic("light");
+    var ticks = 0;
+    var iv = setInterval(function(){
+      clipBox.textContent = ideas[Math.floor(Math.random() * ideas.length)];
+      ticks++;
+      if (ticks >= 14) {
+        clearInterval(iv);
+        clipBox.classList.remove("spin");
+        spinBtn.textContent = "🎲 Крутить ещё";
+        spinning = false;
+        haptic("success");
+      }
+    }, 90);
+  });
+})();
+</script>
+</body>
+</html>
