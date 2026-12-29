@@ -7,29 +7,48 @@
 <style>
   * { box-sizing: border-box; }
   body { margin:0; background:#14161A; color:#F2E8D5; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-  header { display:flex; justify-content:space-between; align-items:baseline; padding:14px 20px 6px; }
+  header { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; padding:14px 20px 6px; }
   h1 { font-size:20px; margin:0; letter-spacing:.04em; }
   .sched { color:#D98E4A; font-size:13px; }
+  .ny { margin:8px 20px 0; padding:10px 14px; border:1px solid #D98E4A; border-radius:12px; background:#1B1E24; font-size:14px; }
+  .ny strong { color:#D98E4A; }
   main { display:grid; grid-template-columns: 1fr 360px; gap:14px; padding:10px 20px 20px; }
   .video iframe { width:100%; aspect-ratio:16/9; border:0; border-radius:12px; background:#000; }
   .chat { display:flex; flex-direction:column; }
   .chat h2 { font-size:13px; margin:0 0 8px; color:#7FB69E; letter-spacing:.12em; }
   .chat iframe { flex:1; width:100%; min-height:520px; border:0; border-radius:12px; background:#1B1E24; }
   .note { color:#B9AE97; font-size:13px; margin:10px 0; }
-  .links { display:inline-block; background:#2F5D50; color:#F2E8D5; text-decoration:none; padding:10px 18px; border-radius:999px; font-weight:600; }
-  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .chat iframe { min-height:440px; } }
+  .buttons { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .btn { display:inline-block; text-decoration:none; padding:10px 16px; border-radius:999px; font-weight:600; font-size:14px; }
+  .btn-main { background:#2F5D50; color:#F2E8D5; }
+  .btn-donate { background:#D98E4A; color:#14161A; }
+  .btn-ghost { background:transparent; color:#F2E8D5; border:1px solid #3A3F47; }
+  @media (max-width: 860px) {
+    main { grid-template-columns: 1fr; padding:10px 12px 16px; }
+    header { padding:12px 12px 4px; }
+    .ny { margin:8px 12px 0; }
+    .chat iframe { min-height:440px; }
+    .btn { flex:1 1 42%; text-align:center; }
+  }
 </style>
 </head>
 <body>
 <header>
   <h1>Стрим AleievPlay</h1>
-  <div class="sched">ср 19:30 · вс 15:00 по Таллину</div>
+  <div class="sched">ср и пт 19:30 · вс 15:00 по Таллину</div>
 </header>
+<p class="ny">🎄 <strong>31 декабря в 20:00</strong> — новогодний стрим: встречаем 2027 в прямом эфире, полночь в эфире.</p>
 <main>
   <section class="video">
     <iframe id="twitch" allowfullscreen title="Стрим AleievPlay на Twitch"></iframe>
-    <p class="note">Если стрим ещё не начался, плеер покажет, что канал офлайн.</p>
-    <a class="links" href="https://aleievplay.carrd.co/" target="_blank" rel="noopener">Все мои ссылки ↗</a>
+    <p class="note">Если стрим ещё не начался, плеер покажет, что канал офлайн. Расписание: среда и пятница 19:30, воскресенье 15:00 (Europe/Tallinn).</p>
+    <div class="buttons">
+      <a class="btn btn-main" href="https://www.twitch.tv/aleievplay" target="_blank" rel="noopener">Twitch ↗</a>
+      <a class="btn btn-main" href="https://www.tiktok.com/@aleievplay" target="_blank" rel="noopener">TikTok ↗</a>
+      <a class="btn btn-donate" href="https://www.donationalerts.com/r/stasaleiev" target="_blank" rel="noopener">Поддержать · DonationAlerts ↗</a>
+      <a class="btn btn-donate" href="https://paypal.me/StanislavAleiev" target="_blank" rel="noopener">PayPal ↗</a>
+      <a class="btn btn-ghost" href="https://aleievplay.carrd.co/" target="_blank" rel="noopener">Все мои ссылки ↗</a>
+    </div>
   </section>
   <section class="chat">
     <h2>ЧАТ</h2>
